@@ -1,0 +1,692 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Your Name — Software Developer (3 yrs)</title>
+
+  <!-- THREE.js (r133+) and GSAP with ScrollTrigger from CDN -->
+  <script src="https://cdn.jsdelivr.net/npm/three@0.153.0/build/three.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/three@0.153.0/examples/js/controls/OrbitControls.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/gsap@3.12.2/dist/gsap.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/gsap@3.12.2/dist/ScrollTrigger.min.js"></script>
+
+  <style>
+    /* --- Mobile / small screens --- */
+@media (max-width: 768px) {
+  body {
+    font-size: 14px;
+  }
+
+  /* Hero content stacks */
+  .hero-content {
+    grid-template-columns: 1fr !important;
+    padding: 24px 16px !important;
+    gap: 16px !important;
+  }
+
+  /* Intro card full width */
+  .intro {
+    padding: 16px !important;
+    font-size: 14px;
+  }
+
+  .intro h1 {
+    font-size: 28px;
+  }
+
+  .cta-row {
+    flex-direction: column;
+    gap: 8px;
+  }
+
+  .tech-pill {
+    padding: 4px 8px;
+    font-size: 12px;
+  }
+
+  /* Profile card smaller */
+  .card {
+    width: 100%;
+  }
+
+  .avatar {
+    width: 60px;
+    height: 60px;
+    font-size: 22px;
+  }
+
+  /* About section columns stack */
+  #about > div {
+    grid-template-columns: 1fr !important;
+  }
+
+  /* Skills grid single column */
+  .skills-grid {
+    grid-template-columns: 1fr !important;
+  }
+
+  /* Projects grid single column */
+  .projects-grid {
+    grid-template-columns: 1fr !important;
+  }
+
+  /* Contact grid single column */
+  .contact-grid {
+    grid-template-columns: 1fr !important;
+  }
+
+  /* Reduce paddings for form inputs */
+  input, textarea {
+    padding: 10px;
+    font-size: 14px;
+  }
+
+  /* Footer font size smaller */
+  footer {
+    font-size: 12px;
+  }
+}
+
+/* Extra small screens */
+@media (max-width: 480px) {
+  .intro h1 {
+    font-size: 24px;
+  }
+
+  .btn {
+    font-size: 13px;
+    padding: 8px 10px;
+  }
+
+  .project-img {
+    height: 120px;
+  }
+
+  .profile {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 10px;
+  }
+
+  .meta {
+    font-size: 13px;
+  }
+
+  .tech-list {
+    flex-wrap: wrap;
+  }
+}
+
+    :root{
+      --bg:#0b1020;
+      --card:#0f1724;
+      --accent:#00e6a8;
+      --muted:#9aa7bf;
+      --glass: rgba(255,255,255,0.03);
+      --glass-2: rgba(255,255,255,0.02);
+      --fw-regular: 400;
+    }
+    *{box-sizing:border-box}
+    html,body{height:100%}
+    body{
+      margin:0;
+      font-family: Inter, ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial;
+      background: radial-gradient(1200px 600px at 10% 10%, rgba(0,230,168,0.03), transparent),
+                  radial-gradient(900px 500px at 90% 90%, rgba(0,120,255,0.02), transparent),
+                  var(--bg);
+      color:#dbe7ff;
+      -webkit-font-smoothing:antialiased;
+      scroll-behavior:smooth;
+    }
+
+    /* NAV */
+    header{
+      position:fixed; top:16px; left:0; right:0; z-index:50; display:flex; justify-content:center;
+      pointer-events:none;
+    }
+    .nav-wrap{
+      width: min(1100px, 94%); display:flex; align-items:center; justify-content:space-between; pointer-events:auto;
+      padding:10px 16px; border-radius:14px; background: linear-gradient(180deg, rgba(255,255,255,0.02), rgba(255,255,255,0.01));
+      backdrop-filter: blur(6px); box-shadow: 0 6px 30px rgba(2,6,23,0.6);
+      border: 1px solid rgba(255,255,255,0.03);
+    }
+    .brand{display:flex; gap:12px; align-items:center}
+    .logo{
+      width:44px; height:44px; display:grid; place-items:center; font-weight:700; color:var(--bg);
+      background: linear-gradient(135deg, var(--accent), #00b4ff); border-radius:10px; font-family: monospace;
+      box-shadow: 0 6px 20px rgba(0,0,0,0.6);
+    }
+    nav ul{display:flex; gap:12px; list-style:none; margin:0; padding:0; align-items:center}
+    nav a{color:var(--muted); text-decoration:none; font-weight:500; font-size:14px; padding:8px 10px; border-radius:8px}
+    nav a:hover{color:#fff; background:rgba(255,255,255,0.02)}
+
+    /* HERO */
+    .hero{
+      height:100vh; width:100%; display:flex; align-items:center; justify-content:center; position:relative;
+      overflow:hidden;
+    }
+    #three-canvas{ position:absolute; inset:0; display:block; z-index:0; }
+    .hero-content{
+      z-index:10; position:relative; max-width:1100px; width:94%; display:grid; grid-template-columns: 1fr 420px; gap:28px; align-items:center;
+      padding:64px 0;
+    }
+    .intro{
+      padding:28px; background:linear-gradient(180deg,var(--glass),transparent);
+      border-radius:16px; box-shadow:0 10px 40px rgba(2,6,23,0.6); border:1px solid rgba(255,255,255,0.03);
+      backdrop-filter: blur(8px);
+    }
+    .intro h1{font-size:36px; margin:0 0 6px 0; letter-spacing:-0.5px}
+    .intro p{margin:8px 0 20px 0; color:var(--muted)}
+    .cta-row{display:flex; gap:12px; align-items:center;}
+    .btn{
+      display:inline-flex; gap:10px; align-items:center; border:0; cursor:pointer; padding:10px 14px; border-radius:10px;
+      font-weight:600; font-size:14px;
+    }
+    .btn-primary{ background:linear-gradient(90deg,var(--accent),#00b4ff); color:#042; box-shadow:0 8px 30px rgba(0,230,168,0.12)}
+    .btn-ghost{ border:1px solid rgba(255,255,255,0.06); color:var(--muted); background:transparent }
+
+    /* Info Card right */
+    .card{
+      padding:18px; background: linear-gradient(180deg, rgba(255,255,255,0.02), rgba(255,255,255,0.01));
+      border-radius:14px; border:1px solid rgba(255,255,255,0.03);
+    }
+    .profile{
+      display:flex; gap:16px; align-items:center;
+    }
+    .avatar{
+      width:84px; height:84px; border-radius:14px; display:grid; place-items:center;
+      background: linear-gradient(135deg,#071224, rgba(255,255,255,0.02)); font-weight:700; font-family:monospace; color:var(--accent);
+      font-size:28px;
+    }
+    .meta small{color:var(--muted); display:block}
+    .tech-list{display:flex; gap:8px; flex-wrap:wrap; margin-top:12px}
+    .tech-pill{padding:6px 10px; background:rgba(255,255,255,0.02); border-radius:8px; font-size:13px; color:var(--muted); border:1px solid rgba(255,255,255,0.02)}
+
+    /* SECTIONS */
+    section{max-width:1100px; margin:0 auto; width:94%;}
+    .section{padding:88px 0}
+    .section h2{font-size:20px; margin:0 0 18px 0; color:#eaf6ff}
+    .muted{color:var(--muted)}
+
+    /* Skills */
+    .skills-grid{display:grid; grid-template-columns:1fr 1fr; gap:18px}
+    .skill{padding:18px; background:var(--card); border-radius:12px; border:1px solid rgba(255,255,255,0.02)}
+    .skill .bar{height:10px; background:var(--glass-2); border-radius:999px; overflow:hidden; margin-top:10px}
+    .skill .bar > i{display:block; height:100%; width:0%; background:linear-gradient(90deg,var(--accent),#00b4ff); border-radius:999px}
+
+    /* Projects */
+    .projects-grid{display:grid; grid-template-columns:repeat(auto-fit,minmax(260px,1fr)); gap:18px}
+    .project-card{padding:16px; border-radius:12px; background: linear-gradient(180deg, rgba(255,255,255,0.01), transparent); border:1px solid rgba(255,255,255,0.03);}
+    .project-img{height:140px; border-radius:8px; background:linear-gradient(135deg, rgba(255,255,255,0.02), rgba(0,0,0,0.25)); display:flex; align-items:center; justify-content:center; color:var(--muted); margin-bottom:12px;}
+    .project-tags{display:flex; gap:8px; flex-wrap:wrap}
+    .tag{font-size:12px; padding:6px 8px; border-radius:8px; background:rgba(255,255,255,0.02); color:var(--muted)}
+
+    /* Contact */
+    .contact-grid{display:grid; grid-template-columns: 1fr 380px; gap:18px}
+    form{display:grid; gap:12px}
+    input,textarea{padding:12px; border-radius:8px; border:1px solid rgba(255,255,255,0.03); background:transparent; color:inherit; resize:vertical}
+    textarea{min-height:140px}
+
+    /* footer */
+    footer{padding:32px 0; text-align:center; color:var(--muted); font-size:13px}
+
+    /* responsive */
+    @media (max-width:980px){
+      .hero-content{grid-template-columns:1fr; padding:36px 0}
+      .card{order:2}
+      .contact-grid{grid-template-columns:1fr}
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="nav-wrap" role="navigation" aria-label="Main">
+      <div class="brand">
+        <!-- <div class="logo">S</div> -->
+        <div>
+          <div style="font-weight:700">Shibin Sk</div>
+          <!-- <div style="font-size:12px;color:var(--muted)">Software Developer — 3 years</div> -->
+        </div>
+      </div>
+
+      <nav>
+        <ul>
+          <li><a href="#home">Home</a></li>
+          <li><a href="#about">About</a></li>
+          <li><a href="#skills">Skills</a></li>
+          <li><a href="#projects">Projects</a></li>
+          <!-- <li><a href="#contact">Contact</a></li> -->
+        </ul>
+      </nav>
+    </div>
+  </header>
+
+  <!-- HERO with Three.js canvas -->
+  <main>
+    <br>
+    <section id="home" class="hero" aria-label="Hero">
+      <canvas id="three-canvas"></canvas>
+
+      <div class="hero-content">
+        <div class="intro">
+          <div style="display:flex; align-items:center; gap:10px;">
+            <div style="width:12px;height:12px;border-radius:50%;background:var(--accent)"></div>
+            <small class="muted">Hello, I'm</small>
+          </div>
+          <h1>Shibin Sk — <span style="color:var(--accent); font-weight:800;">Software Developer</span></h1>
+          <p class="muted">I build fast, reliable web apps using modern technologies. 3 years of professional experience in building full-stack solutions and interactive frontends.</p>
+
+          <div class="cta-row">
+            <a class="btn btn-primary" href="#projects">View Projects →</a>
+            <a class="btn btn-ghost" href="#contact">Contact</a>
+          </div>
+
+          <div style="margin-top:16px; display:flex; gap:12px; align-items:center; flex-wrap:wrap;">
+            <small class="muted">Main stack:</small>
+            <div class="tech-pill">React</div>
+            <div class="tech-pill">Node.js</div>
+            <div class="tech-pill">TypeScript</div>
+            <div class="tech-pill">Express.js</div>
+            <div class="tech-pill">Docker</div>
+            <div class="tech-pill">MongoDB</div>
+            <div class="tech-pill">Socket io</div>
+            <div class="tech-pill">Php</div>
+            <div class="tech-pill">Ionic</div>
+          </div>
+        </div>
+
+      </div>
+    </section>
+
+    <!-- ABOUT -->
+    <section id="about" class="section" aria-label="About">
+      <h2>About me</h2>
+      <p class="muted">I'm a software developer with 3 years of experience building user-friendly, maintainable web applications. I love building interactive UIs, creating delightful animations, and solving backend problems that scale.</p>
+
+      <div style="display:grid; grid-template-columns: 1fr 320px; gap:18px; margin-top:18px;">
+        <div style="padding:16px; background:var(--card); border-radius:12px; border:1px solid rgba(255,255,255,0.02);">
+          <h3 style="margin:0 0 8px 0">What I do</h3>
+          <ul style="margin:0; padding-left:18px; color:var(--muted)">
+            <li>Frontend: React, Next.js, Three.js for 3D visuals</li>
+            <li>Backend: Node.js, Express, REST & GraphQL</li>
+            <li>Databases: MongoDB, PostgreSQL</li>
+            <li>DevOps: Docker, CI/CD, AWS basics</li>
+            <li>Testing & Type safety: Jest, TypeScript</li>
+          </ul>
+        </div>
+
+        <div style="padding:16px; background:linear-gradient(180deg,var(--glass),transparent); border-radius:12px; border:1px solid rgba(255,255,255,0.03)">
+          <h3 style="margin:0 0 8px 0">Quick facts</h3>
+          <div style="display:flex; gap:12px; align-items:center">
+            <div>
+              <div style="font-size:12px;color:var(--muted)">Preferred stack</div>
+              <div style="font-weight:700">React + Node + TypeScript</div>
+            </div>
+            <div>
+              <div style="font-size:12px;color:var(--muted)">Looking for</div>
+              <div style="font-weight:700">Remote contract & FT</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- SKILLS -->
+    <section id="skills" class="section" aria-label="Skills">
+      <h2>Skills</h2>
+      <div class="skills-grid">
+        <div class="skill">
+          <div style="display:flex;justify-content:space-between; align-items:center">
+            <div style="font-weight:700">Frontend</div>
+            <div class="muted">React · Next · Tailwind</div>
+          </div>
+          <div class="bar" data-value="85"><i></i></div>
+        </div>
+
+        <div class="skill">
+          <div style="display:flex;justify-content:space-between; align-items:center">
+            <div style="font-weight:700">Backend</div>
+            <div class="muted">Node · Express · REST</div>
+          </div>
+          <div class="bar" data-value="78"><i></i></div>
+        </div>
+
+        <!-- <div class="skill">
+          <div style="display:flex;justify-content:space-between; align-items:center">
+            <div style="font-weight:700">3D / Visuals</div>
+            <div class="muted">Three.js · GLSL</div>
+          </div>
+          <div class="bar" data-value="70"><i></i></div>
+        </div> -->
+
+        <div class="skill">
+          <div style="display:flex;justify-content:space-between; align-items:center">
+            <div style="font-weight:700">DevOps & Testing</div>
+            <div class="muted">Docker · CI · Jest</div>
+          </div>
+          <div class="bar" data-value="65"><i></i></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- PROJECTS -->
+    <section id="projects" class="section" aria-label="Projects">
+      <h2>Projects</h2>
+      <p class="muted">Selected projects — click to view (demo / repo placeholders).</p>
+
+      <div class="projects-grid" style="margin-top:18px">
+        <!-- Project 1 -->
+        <article class="project-card">
+          <div class="project-img">Interactive Auction App (3D lot preview)</div>
+          <h3 style="margin:6px 0">Realtime Auction Platform</h3>
+          <p class="muted" style="margin:0 0 10px 0">Realtime bidding with Socket.IO, automated lot handling and admin panel.</p>
+          <div class="project-tags">
+            <span class="tag">React</span><span class="tag">Node</span><span class="tag">Socket.IO</span>
+          </div>
+          <div style="margin-top:10px; display:flex; gap:8px">
+            <a class="btn btn-primary" href="#" style="font-size:13px;padding:8px 10px">Live</a>
+            <a class="btn btn-ghost" href="#" style="font-size:13px;padding:8px 10px">Repo</a>
+          </div>
+        </article>
+
+        <!-- Project 2 -->
+        <article class="project-card">
+          <div class="project-img">Dashboard + DataGrid features</div>
+          <h3 style="margin:6px 0">Admin Cockpit</h3>
+          <p class="muted" style="margin:0 0 10px 0">Large data grids, filters, and export tools for business reporting.</p>
+          <div class="project-tags">
+            <span class="tag">MUI</span><span class="tag">React</span><span class="tag">TS</span>
+          </div>
+          <div style="margin-top:10px; display:flex; gap:8px">
+            <a class="btn btn-primary" href="#" style="font-size:13px;padding:8px 10px">Live</a>
+            <a class="btn btn-ghost" href="#" style="font-size:13px;padding:8px 10px">Repo</a>
+          </div>
+        </article>
+
+        <!-- Project 3 -->
+        <article class="project-card">
+          <div class="project-img">Utility microservices</div>
+          <h3 style="margin:6px 0">Microservices / APIs</h3>
+          <p class="muted" style="margin:0 0 10px 0">Well-documented APIs, auth and background workers.</p>
+          <div class="project-tags">
+            <span class="tag">Node</span><span class="tag">Docker</span><span class="tag">Postgres</span>
+          </div>
+          <div style="margin-top:10px; display:flex; gap:8px">
+            <a class="btn btn-primary" href="#" style="font-size:13px;padding:8px 10px">Live</a>
+            <a class="btn btn-ghost" href="#" style="font-size:13px;padding:8px 10px">Repo</a>
+          </div>
+        </article>
+
+      </div>
+    </section>
+
+    <!-- CONTACT -->
+    <section id="contact" class="section" aria-label="Contact">
+      <h2>Contact</h2>
+      <p class="muted">Want to work together? Send a message or reach me directly.</p>
+
+      <div class="contact-grid" style="margin-top:18px">
+        <form class="card" onsubmit="event.preventDefault(); alert('Replace with your form handling (email/send API).');">
+          <label>
+            <div style="font-size:13px; color:var(--muted)">Your name</div>
+            <input placeholder="Your full name" required />
+          </label>
+          <label>
+            <div style="font-size:13px; color:var(--muted)">Email</div>
+            <input type="email" placeholder="email" required />
+          </label>
+          <label>
+            <div style="font-size:13px; color:var(--muted)">Message</div>
+            <textarea placeholder="Describe your project or question" required></textarea>
+          </label>
+          <div style="display:flex; gap:10px; align-items:center; justify-content:space-between; margin-top:8px;">
+            <button class="btn btn-primary" type="submit">Send message</button>
+            <div style="color:var(--muted); font-size:13px">You can also email: <a href="mailto:shibinskombanal@gmail.com" style="color:var(--accent); text-decoration:none">shibinskombanal@gmail.com</a></div>
+          </div>
+        </form>
+
+        <aside class="card" style="display:flex; flex-direction:column; gap:12px; justify-content:center;">
+          <div>
+            <div style="font-weight:700">Get in touch</div>
+            <div class="muted" style="font-size:13px; margin-top:6px">Open to freelance & full-time roles.</div>
+          </div>
+
+          <div style="display:flex; gap:12px; flex-wrap:wrap">
+            <!-- Social icons (simple SVGs) -->
+            <a aria-label="GitHub" href="https://github.com/ShibinSk" style="display:inline-flex; gap:8px; align-items:center; text-decoration:none; color:var(--muted)"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M12 2C7.03 2 3 6.03 3 11c0 4 2.87 7.36 6.84 8.55.5.1.68-.22.68-.48 0-.24-.01-.87-.01-1.71-2.78.61-3.37-1.2-3.37-1.2-.45-1.15-1.11-1.46-1.11-1.46-.91-.62.07-.6.07-.6 1.01.07 1.54 1.05 1.54 1.05.9 1.53 2.36 1.09 2.94.84.09-.65.35-1.09.63-1.34-2.22-.25-4.55-1.11-4.55-4.96 0-1.1.39-2 .1-2.7 0 0 .84-.27 2.75 1.03A9.6 9.6 0 0112 6.8c.85.004 1.71.12 2.51.35 1.9-1.3 2.74-1.03 2.74-1.03.5 1.15.19 1.96.09 2.17.64.71 1.02 1.62 1.02 2.78 0 3.86-2.34 4.71-4.57 4.96.36.32.68.94.68 1.89 0 1.36-.01 2.46-.01 2.8 0 .26.18.59.69.49A9.005 9.005 0 0021 11c0-4.97-4.03-9-9-9z" stroke-width="0.6"/></svg> GitHub</a>
+
+            <a aria-label="LinkedIn" href="https://www.linkedin.com/in/shibin-sunny-51268b246/" style="display:inline-flex; gap:8px; align-items:center; text-decoration:none; color:var(--muted)"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M16 8a6 6 0 016 6v6h-4v-6a2 2 0 00-2-2 2 2 0 00-2 2v6h-4V8h4v1a4 4 0 014-1zM2 9h4v12H2zM4 3a2 2 0 110 4 2 2 0 010-4z" stroke-width="0.6"/></svg> LinkedIn</a>
+
+            <a aria-label="Email" href="mailto:shibinskombanal@gmail.com" style="display:inline-flex; gap:8px; align-items:center; color:var(--muted); text-decoration:none"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M3 8l9 6 9-6M21 18H3V6" stroke-width="0.6"/></svg> Email</a>
+          </div>
+
+          <!-- <div style="font-size:13px; color:var(--muted)">Tip: Replace social links and email in the code with your real profiles.</div> -->
+        </aside>
+      </div>
+    </section>
+
+    <footer>
+      Built with ♥ — © Shibin Sk
+    </footer>
+  </main>
+
+  <!-- Scripts: Three.js scene + GSAP scroll animations -->
+  <script>
+    // ---------- THREE.JS HERO SCENE ----------
+    (function() {
+      const canvas = document.getElementById('three-canvas');
+      const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true });
+      renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+      renderer.setSize(window.innerWidth, window.innerHeight);
+
+      const scene = new THREE.Scene();
+
+      const camera = new THREE.PerspectiveCamera(45, window.innerWidth / window.innerHeight, 0.1, 1000);
+      camera.position.set(0, 0, 8);
+
+      // subtle fog/glow
+      scene.fog = new THREE.FogExp2(0x071026, 0.03);
+
+      // lights
+      const hemi = new THREE.HemisphereLight(0xaaaaee, 0x101020, 0.8);
+      scene.add(hemi);
+      const dir = new THREE.DirectionalLight(0xffffff, 0.6);
+      dir.position.set(5, 10, 7);
+      scene.add(dir);
+
+      // container group
+      const group = new THREE.Group();
+      scene.add(group);
+
+      // floating shapes factory
+      function createShape(type = 'icosa', size=1, color=0x00e6a8) {
+        let geom;
+        if (type === 'torus') geom = new THREE.TorusGeometry(size * 0.8, size * 0.22, 16, 64);
+        else if (type === 'box') geom = new THREE.BoxGeometry(size, size, size);
+        else geom = new THREE.IcosahedronGeometry(size, 0);
+
+        const mat = new THREE.MeshStandardMaterial({
+          color,
+          metalness: 0.35,
+          roughness: 0.25,
+          emissive: color,
+          emissiveIntensity: 0.03,
+          transparent: true,
+          opacity: 0.95
+        });
+        const mesh = new THREE.Mesh(geom, mat);
+        return mesh;
+      }
+
+      // create multiple shapes
+      const shapes = [];
+      const palette = [0x00e6a8, 0x00b4ff, 0xff7ad2, 0xffb86b];
+      for (let i=0;i<10;i++){
+        const t = i % 3 === 0 ? 'torus' : (i%3===1 ? 'box' : 'icosa');
+        const s = 0.6 + Math.random() * 1.4;
+        const m = createShape(t, s, palette[i % palette.length]);
+        m.position.set((Math.random()-0.5)*8, (Math.random()-0.5)*4, (Math.random()-0.5)*6);
+        m.rotation.set(Math.random()*2, Math.random()*2, Math.random()*2);
+        m.userData.vel = (0.001 + Math.random()*0.004) * (Math.random()>0.5?1:-1);
+        group.add(m);
+        shapes.push(m);
+      }
+
+      // subtle particle field
+      const particlesCount = 300;
+      const positions = new Float32Array(particlesCount * 3);
+      for (let i=0;i<particlesCount;i++){
+        positions[i*3] = (Math.random()-0.5)*30;
+        positions[i*3+1] = (Math.random()-0.5)*12;
+        positions[i*3+2] = (Math.random()-0.5)*20;
+      }
+      const pGeom = new THREE.BufferGeometry();
+      pGeom.setAttribute('position', new THREE.BufferAttribute(positions, 3));
+      const pMat = new THREE.PointsMaterial({ size: 0.06, color: 0xffffff, transparent:true, opacity:0.06 });
+      const particles = new THREE.Points(pGeom, pMat);
+      scene.add(particles);
+
+      // mouse parallax
+      let mouseX = 0, mouseY = 0;
+      window.addEventListener('mousemove', e => {
+        mouseX = (e.clientX / window.innerWidth) * 2 - 1;
+        mouseY = (e.clientY / window.innerHeight) * 2 - 1;
+      });
+
+      // resize
+      window.addEventListener('resize', () => {
+        renderer.setSize(window.innerWidth, window.innerHeight);
+        camera.aspect = window.innerWidth / window.innerHeight;
+        camera.updateProjectionMatrix();
+      });
+
+      // animate
+      const clock = new THREE.Clock();
+      function animate(){
+        const t = clock.getElapsedTime();
+        // rotate group slowly with mouse parallax
+        group.rotation.y = mouseX * 0.3 + Math.sin(t * 0.2) * 0.05;
+        group.rotation.x = mouseY * 0.12 + Math.cos(t * 0.15) * 0.03;
+
+        // animate shapes floating/rotating
+        shapes.forEach((s, idx) => {
+          s.rotation.x += s.userData.vel * 0.6;
+          s.rotation.y += s.userData.vel * 0.4;
+          s.position.y += Math.sin(t * (0.2 + idx*0.01)) * 0.0005;
+        });
+
+        // subtle camera bob
+        camera.position.z = 7.6 + Math.sin(t*0.6) * 0.06;
+
+        renderer.render(scene, camera);
+        requestAnimationFrame(animate);
+      }
+      animate();
+    })();
+
+    // ---------- GSAP / Scroll animations ----------
+    (function(){
+      gsap.registerPlugin(ScrollTrigger);
+
+      // animate skill bars when skills section enters
+      document.querySelectorAll('.skill .bar').forEach(bar => {
+        const val = bar.getAttribute('data-value') || 70;
+        const inner = bar.querySelector('i');
+        gsap.fromTo(inner, { width: 0 }, {
+          width: val + '%',
+          duration: 1.25,
+          ease: 'power3.out',
+          scrollTrigger: {
+            trigger: bar,
+            start: 'top 80%',
+            toggleActions: 'play none none reset'
+          }
+        });
+      });
+
+      // fade-in for sections and cards
+      const fadeEls = document.querySelectorAll('.intro, .card, .project-card, section h2, .card, .project-img, .profile, .contact-grid, .skill, .project-card');
+      fadeEls.forEach((el, i) => {
+        gsap.from(el, {
+          y: 20, opacity: 0, duration: 0.8, ease: 'power2.out',
+          scrollTrigger: {
+            trigger: el,
+            start: 'top 90%',
+            toggleActions: 'play none none reverse'
+          },
+          delay: i*0.02
+        });
+      });
+
+      // project cards stagger in
+      const projectGrid = document.querySelector('.projects-grid');
+      if (projectGrid){
+        gsap.from('.project-card', {
+          y: 20, opacity: 0, duration: 0.9, ease: 'power3.out',
+          stagger: 0.12,
+          scrollTrigger: {
+            trigger: projectGrid,
+            start: 'top 80%'
+          }
+        });
+      }
+
+      // subtle parallax on hero text when scrolling
+      gsap.to('.hero .intro', {
+        y: -40, ease: 'none',
+        scrollTrigger: {
+          trigger: '#home',
+          start: 'top top',
+          end: 'bottom top',
+          scrub: 0.6
+        }
+      });
+
+      // nav link highlight (active)
+      const sections = document.querySelectorAll('main > section');
+      sections.forEach(sec => {
+        ScrollTrigger.create({
+          trigger: sec,
+          start: 'top center',
+          end: 'bottom center',
+          onEnter: () => setActiveLink('#' + sec.id),
+          onEnterBack: () => setActiveLink('#' + sec.id)
+        });
+      });
+      function setActiveLink(hash){
+        document.querySelectorAll('nav a').forEach(a => a.style.color = 'var(--muted)');
+        const a = document.querySelector('nav a[href="'+hash+'"]');
+        if (a) a.style.color = '#fff';
+      }
+      // initial active
+      setActiveLink('#home');
+
+      // small smooth scroll tweak for anchor links
+      document.querySelectorAll('a[href^="#"]').forEach(a=>{
+        a.addEventListener('click', (e)=>{
+          const target = document.querySelector(a.getAttribute('href'));
+          if (target) {
+            e.preventDefault();
+            const y = target.getBoundingClientRect().top + window.pageYOffset - 14;
+            window.scrollTo({ top: y, behavior: 'smooth' });
+          }
+        });
+      });
+
+    })();
+
+    // small a11y: prefer-reduced-motion support - stop animations
+    (function(){
+      const reduce = window.matchMedia('(prefers-reduced-motion: reduce)');
+      if (reduce && reduce.matches) {
+        // remove GSAP ScrollTriggers
+        if (typeof ScrollTrigger !== 'undefined') ScrollTrigger.getAll().forEach(st => st.kill());
+        // stop three animation by removing requestAnimationFrame loops is more complex; keep minimal: set canvas hidden
+        const c = document.getElementById('three-canvas');
+        if (c) c.style.display = 'none';
+      }
+    })();
+  </script>
+</body>
+</html>
